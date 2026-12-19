@@ -46,8 +46,6 @@ public static class ConfigConstants
     public const string NewsFeedUrl = "https://spacestationmultiverse.com/rss";
     public const string LauncherVersionUrl = "https://cdn.blepstation.com/launcher_version.txt";
     public static readonly UrlFallbackSet RobustBuildsManifest = new ([
-        "https://build-mirror-cdn.spacestationmultiverse.com/manifest/manifest.json",
-        // Can fall back to wizden servers as the data will be the same:
         "https://robust-builds.cdn.spacestation14.com/manifest.json",
         "https://robust-builds.fallback.cdn.spacestation14.com/manifest.json"
     ]);
