@@ -19,6 +19,10 @@ public sealed partial class EngineManagerDynamic
     private Dictionary<string, VersionInfo>? _cachedRobustVersionInfo;
     private TimeSpan _robustCacheValidUntil;
 
+    // Latches on the first request for a non-Multiverse ("mv-") engine build,
+    // so that the Robust (wizden) build manifest is only fetched when needed.
+    private bool _robustManifestNeeded;
+
     /// <summary>
     /// Look up information about an engine version.
     /// </summary>
@@ -50,6 +54,12 @@ public sealed partial class EngineManagerDynamic
         bool followRedirects,
         CancellationToken cancel)
     {
+        // Multiverse engine builds are identified by the "mv-" prefix and are served
+        // by the Multiverse manifest alone. Any other version comes from the Robust
+        // (wizden) manifest, so latch the flag to only pull that manifest when needed.
+        if (!version.StartsWith("mv-", StringComparison.Ordinal))
+            _robustManifestNeeded = true;
+
         // If we have a cached copy, and it's not expired, we check it.
         if (_cachedRobustVersionInfo != null && _robustCacheValidUntil > _manifestStopwatch.Elapsed)
         {
@@ -68,16 +78,25 @@ public sealed partial class EngineManagerDynamic
     {
         // TODO: If-Modified-Since and If-None-Match request conditions.
 
-        Log.Debug("Loading manifest from {manifestUrl}...", ConfigConstants.RobustBuildsManifest);
+        // The Robust (wizden) manifest is only needed to resolve non-Multiverse
+        // engine builds. It's skipped unless _robustManifestNeeded has latched on,
+        // so connecting to MV-only servers never pings the Robust server.
         var freshRobustVersionInfo = new Dictionary<string, VersionInfo>();
-        try
+        if (_robustManifestNeeded)
         {
-            // Fetching RT manifest is now optional since no MV hub servers have been using RT for some time...
-            freshRobustVersionInfo = await ConfigConstants.RobustBuildsManifest.GetFromJsonAsync<Dictionary<string, VersionInfo>>(
-                _http, cancel);
-        } catch (Exception e)
-        {
-            Log.Warning("Could not fetch robust manifest from wizden -- if connecting to a robust (wizden engine) based server, connection will likely fail.  This message does not affect connecting to MV engine based servers.");
+            Log.Debug("Loading manifest from {manifestUrl}...", ConfigConstants.RobustBuildsManifest);
+            try
+            {
+                // Fetching RT manifest is now optional since no MV hub servers have been using RT for some time...
+                var robustInfo = await ConfigConstants.RobustBuildsManifest.GetFromJsonAsync<Dictionary<string, VersionInfo>>(
+                    _http, cancel);
+
+                if (robustInfo != null)
+                    freshRobustVersionInfo = robustInfo;
+            } catch (Exception e)
+            {
+                Log.Warning("Could not fetch robust manifest from wizden -- if connecting to a robust (wizden engine) based server, connection will likely fail.  This message does not affect connecting to MV engine based servers.");
+            }
         }
 
         Log.Debug("Loading Multiverse manifest from {manifestUrl}...", ConfigConstants.MultiverseEngineBuildsManifest);
@@ -85,10 +104,10 @@ public sealed partial class EngineManagerDynamic
             await ConfigConstants.MultiverseEngineBuildsManifest.GetFromJsonAsync<Dictionary<string, VersionInfo>>(
                 _http, cancel);
 
-        if (freshRobustVersionInfo == null || freshMultiverseVersionInfo == null)
+        if (freshMultiverseVersionInfo == null)
         {
-            // Make sure both manifests downloaded okay, or don't blow up existing one.
-            Log.Warning("Problem getting either of the build manifests, not updating any existing cached manifest so as to not lose data.");
+            // Make sure the manifest we actually need downloaded okay, or don't blow up the existing one.
+            Log.Warning("Problem getting the Multiverse engine build manifest, not updating any existing cached manifest so as to not lose data.");
             return;
         }
 
