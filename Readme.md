@@ -1,8 +1,8 @@
 # Space Station Multiverse Launcher
 
-Community-driven launcher for Space Station 14 forks.
+Launcher for Space Station Multiverse (a less centralized SS14 fork).
 
-[![](https://dcbadge.limes.pink/api/server/x88ymx6vBx)](https://discord.gg/x88ymx6vBx) <- Discord if you would like to discuss alternate infrastructure projects or fork development :)
+[![](https://dcbadge.limes.pink/api/server/x88ymx6vBx)](https://discord.gg/x88ymx6vBx) Discord or [Matrix](https://matrix.to/#/#space-station-multiverse:rawrly.com) or [Forum](https://spacestation.forum/) if you would like to discuss alternate infrastructure projects or fork development :)
 
 ## Download
 [Download binaries for Windows, Mac, and Linux](https://blepstation.com/download/)
@@ -16,7 +16,7 @@ Differences versus current upstream version:
  * **Translation** - Translated into multiple languages ([contribute translation](https://spacestationmultiverse.com/contribute-translation/)).
  * **Guest mode** - No auth server / registration required (for servers that support it).
  * **Offline support** - Ability to view & connect to servers even when central services are down.
- * **Engine build mirror** - Engine downloads in this build are routed through a global CDN service, making them faster, more scalable, and less likely to have downtime.  These builds are populated by a simple script on BlepStation.com, which mirrors recent engine builds.  (This means you should still be able to connect to servers, even if you do not have engines already downloaded and the central server is down).
+ * **Engine build CDN** - Engine builds are routed through a global CDN service, making them faster, more scalable, and less likely to have downtime.
  * **Timeouts** - Set to faster values so you don't sit waiting for a full minute (!) during downtime.
  * **Multihub** - Manage multiple hubs, adding more reliability.  (Borrowed from [Visne's branch](https://github.com/Visne/SS14.Launcher/tree/multihub).)
  * **Manage multiple identities** - By default it is set up to allow you to manage multiple identities.
