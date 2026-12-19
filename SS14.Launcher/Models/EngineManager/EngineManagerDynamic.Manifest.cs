@@ -69,9 +69,16 @@ public sealed partial class EngineManagerDynamic
         // TODO: If-Modified-Since and If-None-Match request conditions.
 
         Log.Debug("Loading manifest from {manifestUrl}...", ConfigConstants.RobustBuildsManifest);
-        var freshRobustVersionInfo =
-            await ConfigConstants.RobustBuildsManifest.GetFromJsonAsync<Dictionary<string, VersionInfo>>(
+        var freshRobustVersionInfo = new Dictionary<string, VersionInfo>();
+        try
+        {
+            // Fetching RT manifest is now optional since no MV hub servers have been using RT for some time...
+            freshRobustVersionInfo = await ConfigConstants.RobustBuildsManifest.GetFromJsonAsync<Dictionary<string, VersionInfo>>(
                 _http, cancel);
+        } catch (Exception e)
+        {
+            Log.Warning("Could not fetch robust manifest from wizden -- if connecting to a robust (wizden engine) based server, connection will likely fail.  This message does not affect connecting to MV engine based servers.");
+        }
 
         Log.Debug("Loading Multiverse manifest from {manifestUrl}...", ConfigConstants.MultiverseEngineBuildsManifest);
         var freshMultiverseVersionInfo =
